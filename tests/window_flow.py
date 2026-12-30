@@ -45,8 +45,23 @@ def flow(window):
         time.sleep(.22)
     try:
         wait("document.body.innerText.includes('API Key')")
+        with patch("huaxu.bridge.webbrowser.open",return_value=True) as opened:
+            for label,url in [
+                ("获取 API Key","https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key"),
+                ("查看余额","https://bailian.console.aliyun.com/cn-beijing/costing-balance/overview"),
+                ("充值","https://billing-cost.console.aliyun.com/fortune/fund-management/recharge"),
+            ]:
+                action = js(f"""Array.from(document.querySelectorAll('#dialog button')).find(b=>b.textContent==='{label}')?.dataset.a""")
+                assert action,label
+                click(action)
+                opened.assert_called_once_with(url)
+                opened.reset_mock()
         click("skip")
         wait("document.querySelector('dialog').open===false")
+        assert js("""!!document.querySelector('.task .btn.primary[data-a="new"]')""")
+        before = api._tid
+        click("new")
+        assert api._tid != before
         assert "生成结果 0" in js("document.body.innerText")
         capture("empty")
         assert js("document.querySelector('.pick small').offsetTop>document.querySelector('.pick b').offsetTop")
@@ -70,9 +85,20 @@ def flow(window):
         time.sleep(.6)
         capture("narrow")
         assert js("document.querySelector('.config').getBoundingClientRect().bottom < document.querySelector('.match').getBoundingClientRect().top")
+        click("prefs")
+        wait("!!document.querySelector('#dialog .console-links')")
+        assert js("""(() => {
+            const links = [...document.querySelectorAll('#dialog .console-links button')]
+            const box = document.querySelector('#dialog .console-links')
+            return links.length === 3 && box.scrollWidth <= box.clientWidth &&
+                   links.every(b => b.offsetHeight > 0 && b.offsetTop === links[0].offsetTop)
+        })()""")
+        capture("settings")
+        click("close")
         window.resize(1340,860)
         click("trial")
         wait("!!document.querySelector('.prompt-text')")
+        assert '只排入以下原文：“夏天\n轻盈 30%”，保留换行和标点。' in js("document.querySelector('.prompt-text').textContent")
         assert js("document.querySelectorAll('.inputs img').length")==2
         click("close")
         click("prefs")
@@ -90,6 +116,7 @@ def flow(window):
         wait("document.body.innerText.includes('采用样图')")
         click("batchEditor")
         assert "自定义样图" not in js("document.querySelector('.prompt-text').innerText")
+        assert "只排入以下原文：“标题”，保留换行和标点。" in js("document.querySelector('.prompt-text').textContent")
         click("customText")
         js("document.getElementById('instruction').value='第二款专用'")
         click("saveBatch")

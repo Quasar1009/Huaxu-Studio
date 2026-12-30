@@ -33,6 +33,11 @@ button.art { padding:0 }
 .pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .scroll{max-height:24vh;overflow:auto}
 .buttons{display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.console-links{margin-top:6px;column-gap:22px}
+.console-links .link{gap:4px;min-height:28px;font-weight:600}
+.console-links .link::after{content:"↗";font:15px "Segoe UI Symbol",sans-serif}
+.task .btn.primary{font-size:14px;padding:0 17px}
+.task .btn.primary svg{stroke-width:2.4}
 .stack{display:grid;gap:9px}
 #toast{max-width:min(520px,92vw)}
 #dialog .error{margin:0 24px 16px;color:#a4510d}

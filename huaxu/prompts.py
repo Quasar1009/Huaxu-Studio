@@ -7,7 +7,7 @@ from .files import decode
 
 MODEL = "qwen-image-2.1-turbo"
 MODELS = (MODEL, "qwen-image-2.1-pro")
-REVISION = 2
+REVISION = 3
 MODES = (
     "高度还原，尽量保留参考背景、构图、色调、文字区域和字体风格。",
     "智能适配，延续主要版式和设计语言，依商品比例调整位置、配色与光影。",
@@ -63,7 +63,11 @@ def _default_text(s, local):
     if s.get("redo"):
         lines.append(s["redo"])
     area = "在原文字位置" if s["mode"] == 0 else ""
-    lines.extend([f"除包装文字外，{area}只排入以下原文，保留换行和标点。不要添加副标题或底部小字。", s["copy"]])
+    if s.get("revision") == 2:
+        # Reproduce the exact input for saved versions and retries.
+        lines.extend([f"除包装文字外，{area}只排入以下原文，保留换行和标点。不要添加副标题或底部小字。", s["copy"]])
+    else:
+        lines.append(f"除包装文字外，{area}只排入以下原文：“{s['copy']}”，保留换行和标点。不要添加副标题或底部小字。")
     return "\n".join(lines)
 
 

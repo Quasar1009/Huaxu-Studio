@@ -4,6 +4,7 @@ const icon = (name,n=17,extra='') => `<svg aria-hidden="true" class="${extra}" w
 const btn = (action,label,ic='',cls='btn',disabled=false) => `<button type="button" data-a="${action}" class="${cls}" ${disabled?'disabled':''}>${ic?icon(ic):''}${label}</button>`
 const link = (a,label,ic='') => btn(a,label,ic,'link')
 const primary = (a,label,ic='',disabled=false) => btn(a,label,ic,'btn primary',disabled)
+const newTaskButton = () => primary('new','新建任务','Plus')
 const closeButton = (action='close') => `<button aria-label="关闭" class="square" data-a="${action}">${icon('X',20)}</button>`
 const foot = (a,label='保存') => btn('close','取消')+primary(a,label)
 const field = (label,html) => `<label class="field">${label}${html}</label>`
@@ -31,7 +32,7 @@ function header(){
  <div class="switch">${btn('back','单页工作台','PanelsTopLeft',galleryMode()?'':'current')}${btn('outputs','生成结果 '+completed(),'Images',galleryMode()?'current':'')}</div>
  <div class="row tools">${btn('history','历史任务','History','')}<span class="divider"></span>${btn('prefs','设置','Settings','')}</div></div></header>
  <main><div class="between task"><div class="row name"><h1>${esc(state.title)}</h1><button aria-label="修改任务名" class="square" data-a="rename">${icon('PencilLine',16)}</button></div>
- <div class="row"><small class="quiet">${state.configured?esc(state.status):'未配置密钥'}</small>${btn('new','新建任务','ImagePlus','text')}</div></div>`
+ <div class="row"><small class="quiet">${state.configured?esc(state.status):'未配置密钥'}</small>${newTaskButton()}</div></div>`
 }
 
 const modelLabel = model => model.endsWith('-pro')?'千问图像 2.1 Pro':'千问图像 2.1 Turbo'
@@ -84,7 +85,8 @@ function workbench(){
 }
 
 function settings(){
- modal('设置',`<div class="col"><div class="soft"><b>阿里云百炼 · 北京</b><p>首次使用请创建北京地域的 API Key。密钥由当前 Windows 账户加密保存。</p>${link('guide','查看密钥获取指引','CircleHelp')}</div>
+ modal('设置',`<div class="col"><div class="soft"><b>阿里云百炼 · 北京</b><p>首次使用请创建北京地域的 API Key。密钥由当前 Windows 账户加密保存。</p>
+ <div class="buttons console-links">${link('guide','获取 API Key')}${link('balance','查看余额')}${link('recharge','充值')}</div></div>
  ${field('API Key',`<input id="key" type="password" autocomplete="off" placeholder="${state.configured?'已保存，留空保持原密钥':'粘贴你的 API Key'}">`)}
  <div class="between"><span id="status">${esc(state.status)}</span>${btn('probe','测试连接')}</div><small>测试只查询模型列表，不生成图片。连接正常仍需具备生图权限。</small>
  <div class="between"><h3>默认导出目录</h3>${link('folderSettings','更换目录')}</div><div id="folder" class="soft">${esc(state.folder)}</div></div>`,

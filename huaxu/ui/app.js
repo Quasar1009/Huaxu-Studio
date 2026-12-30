@@ -121,7 +121,7 @@ async function handle(a,id,extra){
    view=a==='outputs'?'gallery':'work';window.scrollTo(0,0);return done()
  case 'history': {
    const list=await api('history')
-   return modal('历史任务',`<div class="stack">${list.map(t=>`<div class="history row"><div class="grow"><b>${esc(t.title)}</b><br><small>${esc(t.updated)} · ${t.count} 张成品${t.waiting?' · 等待 '+t.waiting:''}</small></div>${link('clone:'+t.id,'复用设置')}${btn('open:'+t.id,'打开')}</div>`).join('')}</div>`,btn('new','新建任务'),630)
+   return modal('历史任务',`<div class="stack">${list.map(t=>`<div class="history row"><div class="grow"><b>${esc(t.title)}</b><br><small>${esc(t.updated)} · ${t.count} 张成品${t.waiting?' · 等待 '+t.waiting:''}</small></div>${link('clone:'+t.id,'复用设置')}${btn('open:'+t.id,'打开')}</div>`).join('')}</div>`,newTaskButton(),630)
  }
  case 'new':case 'open':case 'clone':
    await api(a,{id});resetView();return done()
@@ -129,7 +129,7 @@ async function handle(a,id,extra){
    modal('修改任务名称',`<input id="titleIn" value="${esc(state.title)}" maxlength="100">`,foot('saveTitle'));return $('titleIn').select()
  case 'saveTitle':await api('update',{fields:{title:$('titleIn').value.trim()}});return done()
  case 'prefs':return settings()
- case 'guide':return api('settings.guide')
+ case 'guide':case 'balance':case 'recharge':return api('settings.'+a)
  case 'folderSettings':$('folder').textContent=await api('settings.folder');return
  case 'skip':await api('settings.skip');return done()
  case 'probe':{

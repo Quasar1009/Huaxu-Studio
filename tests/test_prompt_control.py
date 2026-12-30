@@ -14,6 +14,42 @@ def parts(body):
     return body["input"]["messages"][0]["content"]
 
 
+@pytest.mark.parametrize("mode,area", [(0,"在原文字位置"), (1,""), (2,"")])
+def test_copy_inside_instruction_in_preview_and_submission(new_task,mode,area):
+    s,t=new_task(2)
+    s.update(t,mode=mode)
+    first,second=ready(s.task(t))
+    p=LocalProvider()
+    w=Worker(s,lambda _:p)
+    b=Bridge(s)
+    args=dict(task=t,revision=s.task(t)["revision"])
+    preview=b.command("prompt.preview",dict(args,id=first))["data"]["text"]
+    j=s.sample(t,first,"local","sample")
+    assert w.step()
+    assert parts(p.bodies[0])[-1]["text"]==preview
+    assert s.approve(t,j,args["revision"])==1 and w.step()
+    for item,body in zip((first,second),p.bodies,strict=True):
+        copy=ready(s.task(t))[item]["rows"][0]["copy"]
+        text=parts(body)[-1]["text"]
+        assert text.count(copy)==1
+        assert f"除包装文字外，{area}只排入以下原文：“{copy}”，保留换行和标点。不要添加副标题或底部小字。" in text
+
+
+def test_v2_retry_preserves_trailing_copy_while_redo_uses_new_template(setup_batch):
+    s,t,w,p,j=setup_batch(1)
+    snap=dict(s.job(t,j)["snapshot"],revision=2)
+    s.db.execute("UPDATE jobs SET snapshot=? WHERE id=?",(json.dumps(snap),j))
+    s.approve(t,j,s.task(t)["revision"])
+    old=s.enqueue(snap,"redo","old")
+    s.db.execute("UPDATE jobs SET state='failed' WHERE id=?",(old,))
+    s.retry(t,old)
+    assert w.step()
+    assert parts(p.bodies[-1])[-1]["text"].endswith("不要添加副标题或底部小字。\n"+snap["copy"])
+    s.revise(t,snap["item"],j,"","local","new")
+    assert w.step()
+    assert f"只排入以下原文：“{snap['copy']}”，保留换行和标点。" in parts(p.bodies[-1])[-1]["text"]
+
+
 def test_fresh_default_drops_json_and_old_instructions(setup_batch):
     s,t,w,p,j=setup_batch(1)
     snap=s.job(t,j)["snapshot"]

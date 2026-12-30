@@ -67,7 +67,7 @@ def run(api, provider, on_ready=None):
 
     window.events.before_show += secure
     window.events.closed += worker.stop.set
-    webview.start(start, gui="edgechromium",private_mode=True)
+    webview.start(start, gui="edgechromium",private_mode=True,icon=str(UI/"huaxu.ico"))
 
 
 def main():

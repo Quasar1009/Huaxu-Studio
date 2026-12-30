@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="gr" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a782ff"/><stop offset="1" stop-color="#5931dc"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#gr)"/><path d="m8 25 11 6.4 13-7.5M8 19.5l11 6.4 13-7.5" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 14 19 7l12 7-12 7z" fill="white"/><path d="M30 4q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6" fill="white" stroke="#815ce9" stroke-width="1"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+  <defs>
+    <linearGradient id="puppy-bg" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#9676ff"/>
+      <stop offset="1" stop-color="#5936d7"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#puppy-bg)"/>
+  <g transform="rotate(-8 32 32)">
+    <path fill="#fffaf1" d="M12 35C12 21 19 13 32 13S52 21 52 35Q54 52 32 52T12 35Z"/>
+    <path fill="#ffbc6e" d="M23 15C21 10 13 13 9 20S5 37 11 38C18 39 18 22 23 15ZM41 15C43 10 51 13 55 20S59 37 53 38C46 39 46 22 41 15Z"/>
+    <g fill="#2d2148">
+      <circle cx="23" cy="30" r="2.7"/>
+      <circle cx="41" cy="30" r="2.7"/>
+      <path d="M27.5 35C27.5 32 36.5 32 36.5 35C36.5 37 34 39 32 39S27.5 37 27.5 35Z"/>
+    </g>
+    <path fill="#ff837e" d="M28 42Q32 42 32 39Q32 42 36 42V44A4 4 0 0 1 28 44Z"/>
+    <path fill="none" stroke="#2d2148" stroke-width="2.2" stroke-linecap="round" d="M32 38C32 43 25 44 24 40M32 38C32 43 39 44 40 40"/>
+  </g>
+</svg>

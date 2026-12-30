@@ -10,7 +10,11 @@ from .matching import groups
 from .prompts import auto_size, prompt_info
 from .providers.bailian import Bailian
 
-GUIDE = "https://help.aliyun.com/zh/model-studio/get-api-key"
+CONSOLE_LINKS = {
+    "settings.guide": "https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key",
+    "settings.balance": "https://bailian.console.aliyun.com/cn-beijing/costing-balance/overview",
+    "settings.recharge": "https://billing-cost.console.aliyun.com/fortune/fund-management/recharge",
+}
 IMAGES = ("图片 (*.jpg;*.jpeg;*.webp;*.png)",)
 SHEETS = ("Excel (*.xlsx)",)
 
@@ -93,8 +97,9 @@ class Bridge:
     def _settings(self, name, p):
         s,v = self._s,self._vault
         key = p.get("key","").strip()
-        if name == "settings.guide":
-            webbrowser.open(GUIDE)
+        if name in CONSOLE_LINKS:
+            if not webbrowser.open(CONSOLE_LINKS[name]):
+                raise ValueError("无法打开链接，请检查系统默认浏览器设置。")
         elif name == "settings.test":
             if key:
                 candidate = key

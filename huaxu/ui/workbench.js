@@ -12,7 +12,8 @@ const pre = text => `<div class="pre">${esc(text)}</div>`
 const modes = ['高度还原','智能适配','创意发挥']
 const descriptions = ['尽量保留参考图的构图、配色和排版。','保留参考图风格，根据产品调整配色与布局。','借鉴参考图的氛围，尝试全新的构图。']
 const option = (value,label,selected) => `<option value="${value}" ${value===selected?'selected':''}>${esc(label)}</option>`
-const good = () => state.groups.filter(g=>!g.errors.length)
+const checkedItems = new Set()
+const chosenGroups = () => state.groups.filter(g=>!g.errors.length && checkedItems.has(g.id))
 const issues = () => state.groups.filter(g=>g.errors.length)
 const group = id => state.groups.find(g=>g.id===id)
 const job = id => state.jobs.find(j=>j.id===id)
@@ -50,15 +51,32 @@ function config(){
  <div class="setting"><h3>公共补充要求<small>选填</small></h3><div class="note"><textarea id="note" aria-label="公共补充要求" placeholder="例如，保留瓶身标识，整体明亮自然">${esc(state.common)}</textarea></div></div></aside>`
 }
 
+const visibleGroups = () => state.groups.filter(g=>(!filter||filter===(g.errors.length?2:1)) && g.name.includes(query.trim()))
+function syncChecks(){
+ const all=$('checkAll')
+ if(!all)return
+ const rows=$('table').querySelectorAll('[data-item]:enabled')
+ let count=0
+ for(const box of rows){
+   box.checked=checkedItems.has(box.dataset.item)
+   if(box.checked)count++
+   box.closest('tr').classList.toggle('checked',box.checked)
+ }
+ all.disabled=!rows.length
+ all.checked=!!rows.length && count===rows.length
+ all.indeterminate=count>0 && count<rows.length
+}
 function tableBody(){
- const list = state.groups.filter(g=>(!filter||filter===(g.errors.length?2:1)) && g.name.includes(query.trim()))
+ const list = visibleGroups()
  if(!state.groups.length)return `<div class="blank"><div class="symbol">${icon('Layers3',31)}</div><p>添加产品图和 Excel 文案</p><span>图片文件名与产品名称相同时，画序会自动匹配。<br>可以直接把图片或文件夹拖到这里。</span>${link('template','下载 Excel 模板','FileDown')}</div>`
  if(!list.length)return `<div class="blank">${icon('Search',30)}没有符合条件的产品${link('clear','查看全部')}</div>`
- return `<table><colgroup>${[27,25,18,19,11].map(n=>`<col style="width:${n}%">`).join('')}</colgroup><thead><tr>${['产品图片 / 名称','排版文案','补充要求','匹配状态','操作'].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>`+
+ return `<table><colgroup>${[31,23,16,19,11].map(n=>`<col style="width:${n}%">`).join('')}</colgroup><thead><tr>
+ <th><div class="row"><label class="check-all" title="全选或取消当前列表中的已匹配产品"><input type="checkbox" id="checkAll">全选</label>产品名称</div></th>
+ ${['排版文案','补充要求','匹配状态','操作'].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>`+
  list.map(g=>{
    const bad = g.errors.length, im=g.images[0], r=g.rows[0]
    const info=[im?.original,r?.line?`第 ${r.line} 行`:r?'手填':''].filter(Boolean).join(' · ')
-   return `<tr class="${bad?'warn':''}"><td><div class="prod row">${thumb(im)}
+   return `<tr class="${bad?'warn':''}"><td><div class="prod row"><input type="checkbox" data-item="${g.id}" aria-label="选择${esc(g.name)}" ${bad?'disabled title="请先修正匹配问题"':''}>${thumb(im)}
    <div data-a="edit:${g.id}" class="grow"><b title="${esc(g.name)}">${esc(g.name||'未命名')}</b><small class="elide" title="${esc(info)}">${esc(info)}</small></div></div></td>
    <td data-a="edit:${g.id}"><div class="clip" title="${esc(r?.copy)}">${esc(r?.copy||'—')}</div></td>
    <td><div class="clip" title="${esc(r?.note)}">${esc(r?.note||'—')}</div></td>
@@ -69,19 +87,24 @@ function tableBody(){
 
 function workbench(){
  const n=issues().length
- const reason=!state.ref?'请上传参考图':!state.sizeText?'请选择可用画幅':!state.ready?'至少匹配 1 组素材':!state.configured?'试生成前请设置密钥':''
- const sample=state.jobs.find(j=>j.kind==='sample'&&!j.approved&&j.available&&!j.stale)
- const pending=state.jobs.find(j=>j.kind==='sample'&&active(j))
  return `<div class="workspace desktop">${config()}<section class="panel match">
  <header class="between intro"><h2>${icon('Layers3',20)}素材匹配</h2><div class="row">${btn('template','下载模板','FileDown','text')}${btn('photos','上传产品图','ImagePlus')}${btn('sheet','导入 Excel','FileSpreadsheet','btn file')}</div></header>
  <div class="meta between"><span>${state.imageCount} 张产品图　${state.filename?esc(state.filename+' · '+state.sheet):'未导入 Excel'} · ${state.rowCount} 行</span>${state.undo?btn('undo','撤销素材修改','RotateCcw','text'):''}</div>
  <div class="filters between"><div class="tabline">${['全部','已匹配','待处理'].map((k,i)=>btn('filter:'+i,`${k}<em class="${i===2&&n?'alert':''}">${[state.groups.length,state.ready,n][i]}</em>`,'',filter===i?'on':'')).join('')}</div>
  <label class="search row">${icon('Search',16)}<input aria-label="搜索产品名称" id="q" type="search" placeholder="搜索产品名称" value="${esc(query)}"></label></div>
  <div id="table" class="gridwrap">${tableBody()}</div>
- <footer class="between actions"><div><div class="row total"><span>可生成 <b>${state.ready}</b> 组</span>${n?`<span class="point">·</span><span class="warning">${n} 项待处理</span>`:state.ready?'<span class="tag">全部匹配成功</span>':''}</div>
+ <footer id="batchActions" class="between actions">${batchActions()}</footer></section></div>`
+}
+
+function batchActions(){
+ const n=issues().length, count=checkedItems.size
+ const reason=!state.ref?'请上传参考图':!state.sizeText?'请选择可用画幅':!state.ready?'至少匹配 1 组素材':!count?'请勾选要生成的产品':!state.configured?'试生成前请设置密钥':''
+ const sample=state.jobs.find(j=>j.kind==='sample'&&checkedItems.has(j.item)&&!j.approved&&j.available&&!j.stale)
+ const pending=state.jobs.find(j=>j.kind==='sample'&&active(j))
+ return `<div><div class="row total"><span aria-live="polite">已选 <b>${count}</b> / ${state.ready} 组</span>${count?link('clearChecks','清空选择'):''}${n?`<span class="warning">${n} 项待处理</span>`:''}</div>
  ${reason?`<div class="help">${reason}</div>`:''}</div>
  <div class="row controls wrap">${n?btn('filter:2','查看异常'):''}${sample?link('sampleView:'+sample.id,'查看样图'):''}
- ${pending?btn('outputs','查看进度','Clock3','btn primary large'):btn('trial','试生成样图','Sparkles','btn primary large',!state.ref||!state.ready||!state.sizeText)}</div></footer></section></div>`
+ ${pending?btn('outputs','查看进度','Clock3','btn primary large'):btn('trial','试生成样图','Sparkles','btn primary large',!state.ref||!count||!state.sizeText)}</div>`
 }
 
 function settings(){

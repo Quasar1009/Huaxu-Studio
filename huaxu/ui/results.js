@@ -1,18 +1,18 @@
 const summary = s => `<div class="soft"><b>${esc(s.name)} · ${modes[s.mode]} · ${esc(s.size.replace('*',' × '))}</b>${pre(s.copy)}<small>${esc([s.common,s.note].filter(Boolean).join(' · ')||'无补充要求')}</small></div>`
 const versionLabel = j => 'V'+j.seq
 function showSample(j,keep=false){
- if(!keep){batchPrompts={};skipBatch=false}
- const rest = good().filter(g=>g.id!==j.item)
- const skipped = issues().map(g=>g.name||'未命名')
+ if(!keep)batchPrompts={}
+ const rest = chosenGroups().filter(g=>g.id!==j.item)
+ const included = checkedItems.has(j.item)
  const snap=j.snapshot
  focusJob=j
  modal('确认样图',`<div class="samplebody"><div class="two"><div><h3>原参考图</h3>${photo(snap.reference)}</div><div><h3 class="hero">${icon('Sparkles')}样图预览</h3>${photo(j.id)}</div></div>
  <div class="row">${photo(snap.product,true)}<div class="grow">${snap.custom?`<b>${esc(snap.name)} · 自定义提示词</b>`:summary(snap)}${promptRecord(j)}</div></div>
  <div class="between">${link('trial:'+j.item,'换产品或重新试生成','RefreshCw')}<small>请逐字核对中文、包装与标识</small></div>
- ${j.stale?'<div class="alertbox">素材或设置已改变，请重新试生成。</div>':
+ ${j.stale?'<div class="alertbox">素材或设置已改变，请重新试生成。</div>':!included?'<div class="alertbox">未勾选该样图对应的产品。请返回素材区勾选后再采用。</div>':
  `<div class="soft scroll">样图计入成品。${rest.length?`另提交 ${rest.length} 张，使用 ${modelLabel(state.model)}，每张使用参考图及对应产品原图。样图的自定义提示词不会套用到其他产品。<br>${esc(rest.map(g=>g.name+(g.id in batchPrompts?'（自定义）':'')).join('、'))}<br>${link('batchEditor','逐张查看或修改提示词','PencilLine')}`:'无需再次提交。'}</div>
- ${skipped.length?`<div class="alertbox">跳过 ${skipped.length} 项　${esc(skipped.join('、'))}<br><label><input type="checkbox" id="skipIssues" ${skipBatch?'checked':''}> 仅生成已匹配产品</label></div>`:''}`}</div>`,
- btn('close',skipped.length?'返回修正':'返回核对')+primary('approve',rest.length?`采用样图，生成剩余 ${rest.length} 张`:'采用并保存','Check',j.stale),775)
+ `}</div>`,
+ btn('close','返回核对')+primary('approve',rest.length?`采用样图，生成剩余 ${rest.length} 张`:'采用并保存','Check',j.stale||!included),775)
 }
 
 function jobActions(j){

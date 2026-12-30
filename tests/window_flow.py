@@ -70,7 +70,8 @@ def flow(window):
         click("images")
         click("sheet")
         click("apply")
-        wait("document.querySelectorAll('tbody tr').length===3")
+        wait("document.querySelectorAll('tbody tr').length===4")
+        assert js("document.querySelectorAll('[data-item]:disabled').length===2")
         capture("matched")
         click("filter:2")
         wait("document.querySelectorAll('tbody tr').length===2")
@@ -78,8 +79,21 @@ def flow(window):
         wait("!!document.getElementById('pick')")
         js("let p=document.getElementById('pick');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}))")
         click("saveEdit")
-        wait("document.querySelectorAll('tbody tr').length===2")
-        assert "2 组" in js("document.body.innerText")
+        wait("document.querySelectorAll('tbody tr').length===3")
+        assert js("""document.querySelector('[data-a="trial"]').disabled""")
+        js("document.getElementById('checkAll').click()")
+        assert js("document.querySelectorAll('[data-item]:checked').length===3")
+        click("clearChecks")
+        wait("document.querySelectorAll('[data-item]:checked').length===0")
+        js("""document.querySelector('[aria-label="选择海盐"]').click()""")
+        assert js("document.getElementById('checkAll').indeterminate")
+        def search(value):
+            js(f"""document.getElementById('q').value='{value}';document.getElementById('q').dispatchEvent(new Event('input',{{bubbles:true}}))""")
+        search("橙花")
+        js("document.getElementById('checkAll').click()")
+        search("")
+        assert js("document.querySelectorAll('[data-item]:checked').length===2")
+        assert "已选 2 / 3 组" in js("document.body.innerText")
         assert js("document.documentElement.scrollWidth <= innerWidth")
         window.resize(820,780)
         time.sleep(.6)
@@ -98,6 +112,7 @@ def flow(window):
         window.resize(1340,860)
         click("trial")
         wait("!!document.querySelector('.prompt-text')")
+        assert js("document.getElementById('which').options.length===2")
         assert '只排入以下原文：“夏天\n轻盈 30%”，保留换行和标点。' in js("document.querySelector('.prompt-text').textContent")
         assert js("document.querySelectorAll('.inputs img').length")==2
         click("close")
@@ -122,6 +137,9 @@ def flow(window):
         click("saveBatch")
         click("approve")
         wait("document.body.innerText.includes('生成结果 2')")
+        click("back")
+        assert js("document.querySelectorAll('[data-item]:checked').length===0")
+        click("outputs")
         js("document.querySelector('.gallery [data-a^=\"redo:\"]').click()")
         wait("!!document.getElementById('oneModel')")
         assert js("document.querySelectorAll('.inputs img').length")==2
@@ -161,10 +179,10 @@ def flow(window):
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         root = Path(d)
-        files = [root/(name+".png") for name in ["参考","海盐","橙花"]]
+        files = [root/(name+".png") for name in ["参考","海盐","橙花","薄荷"]]
         for f in files:
             f.write_bytes(png())
-        sheet = excel(root/"洗护.xlsx",[("海盐","夏天\n轻盈 30%"),("橘花","标题")])
+        sheet = excel(root/"洗护.xlsx",[("海盐","夏天\n轻盈 30%"),("橘花","标题"),("薄荷","未选中")])
         s = Service(root/"task")
         s.set_setting("folder",str(root/"out"))
         api = Bridge(s)

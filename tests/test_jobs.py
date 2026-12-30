@@ -18,6 +18,30 @@ def test_approve_double_click_and_count(setup_batch, count):
     assert s.progress(t)["已完成"] == count
 
 
+def test_batch_only_enqueues_checked_matches(setup_batch):
+    s,t,w,p,j = setup_batch(4, mismatch=True)
+    first,second,third = ready(s.task(t))
+    rev = s.task(t)["revision"]
+    for invalid in ([], [second], [first,first], [first,"unknown"]):
+        with pytest.raises(ValueError):
+            s.approve(t,j,rev,items=invalid)
+    with pytest.raises(ValueError):
+        s.approve(t,j,rev,items=[first,third],overrides={second:"未选中"})
+    assert not s.selected(t)
+    assert s.approve(t,j,rev,items=[first,third]) == 1
+    assert w.step() and not w.step()
+    assert set(s.selected(t)) == {first,third}
+    assert len(p.bodies) == 2
+
+
+def test_sample_only_does_not_enqueue_remaining_matches(setup_batch):
+    s,t,w,p,j = setup_batch(3)
+    first = s.job(t,j)["item"]
+    assert s.approve(t,j,s.task(t)["revision"],items=[first]) == 0
+    assert not w.step() and len(p.bodies) == 1
+    assert s.selected(t) == {first:j}
+
+
 def test_skip(setup_batch):
     s,t,w,p,j = setup_batch(6, mismatch=True)
     rev = s.task(t)["revision"]

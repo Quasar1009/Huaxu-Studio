@@ -232,7 +232,9 @@ class Bridge:
             if name=="approve":
                 if s.job(t,p["id"])["snapshot"]["credential"] != ref:
                     raise ValueError("密钥已更换，请重新试生成")
-                return s.approve(t,p["id"],p["revision"],p.get("skip",False),p.get("overrides"))
+                if not p.get("items"):
+                    raise ValueError("请至少勾选一组已匹配素材")
+                return s.approve(t,p["id"],p["revision"],overrides=p.get("overrides"),items=p["items"])
             if name=="retry":
                 return s.retry(t,p["id"],p.get("confirmed",False),ref)
             return s.revise(t,p["id"],p["current"],p.get("instruction",""),ref,p["op"],name=="regenerate",

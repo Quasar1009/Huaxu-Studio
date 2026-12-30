@@ -126,7 +126,7 @@ class Generation(Store):
         with self.transaction():
             return self.enqueue(self.prepare_sample(tid,item,credential,custom), "sample", op)
 
-    def approve(self, tid, jid, revision, skip=False, overrides=None):
+    def approve(self, tid, jid, revision, skip=False, overrides=None, *, items=None):
         with self.transaction():
             prior = self.one("SELECT added FROM runs WHERE task=? AND sample=?",tid,jid)
             if prior:
@@ -140,11 +140,20 @@ class Generation(Store):
             if not self.output(job).is_file():
                 raise ValueError("本地样图缺失，请补下载")
             decode(self.output(job).read_bytes(), output=True)
-            items = groups(t)
-            skipped = [g["name"] or "未命名" for g in items if g["errors"]]
+            candidates = groups(t)
+            if items is not None:
+                if not isinstance(items,list) or not all(isinstance(i,str) for i in items):
+                    raise ValueError("请核对勾选的产品")
+                chosen = set(items)
+                if job["item"] not in chosen:
+                    raise ValueError("请勾选样图对应的产品")
+                candidates = [g for g in candidates if g["id"] in chosen and not g["errors"]]
+                if len(candidates) != len(items):
+                    raise ValueError("勾选的产品已变化，请重新核对")
+            skipped = [g["name"] or "未命名" for g in candidates if g["errors"]]
             if skipped and not skip:
                 raise ValueError("请确认是否跳过待处理项")
-            snaps = {g["id"]:freeze(t,g,job["snapshot"]["credential"]) for g in items if not g["errors"]}
+            snaps = {g["id"]:freeze(t,g,job["snapshot"]["credential"]) for g in candidates if not g["errors"]}
             if snaps.pop(job["item"],None) != original(job["snapshot"]):
                 raise ValueError("样图素材或公共设置已改变，请重新试生成")
             if overrides is not None:

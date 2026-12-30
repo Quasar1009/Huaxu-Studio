@@ -55,6 +55,11 @@ button.art { padding:0 }
 .history>.art{flex:none}
 .actions .total{flex-wrap:wrap}
 input[type=checkbox]{width:auto}
+.gridwrap input[type=checkbox]{width:17px;height:17px;flex:none;margin:0;accent-color:var(--violet);cursor:pointer}
+.gridwrap input[type=checkbox]:disabled{cursor:not-allowed}
+.check-all{display:inline-flex;align-items:center;gap:7px;color:var(--violet);cursor:pointer;white-space:nowrap}
+.gridwrap tr.checked{background:#f7f5ff}
+.gridwrap tr.checked:hover{background:#f0ecff}
 .version-info{font-size:12px;color:var(--muted)}
 .tag.good{color:var(--green)}
 @media(max-width:1150px){.desktop .config{padding:16px}.total{font-size:12px}.actions .controls{gap:6px}.intro .row{flex-wrap:wrap}.gallery{gap:16px}}

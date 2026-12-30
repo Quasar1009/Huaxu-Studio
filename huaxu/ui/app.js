@@ -37,11 +37,14 @@ const observer=new IntersectionObserver(entries=>{
 })
 function photos(root){root.querySelectorAll('img[data-file]').forEach(el=>observer.observe(el))}
 function render(){
+ const valid=new Set(chosenGroups().map(g=>g.id))
+ for(const id of checkedItems)if(!valid.has(id))checkedItems.delete(id)
  const old=$('table')?.scrollTop||0
  const warning=state.paused?`<div class="alertbox between">已暂停新提交。请核对剩余任务和设置，再决定是否继续。${link('outputs','查看队列')}</div>`:
  state.jobs.some(j=>['unknown','failed','download_failed'].includes(j.state))&&!galleryMode()?`<div class="alertbox between">有生成记录需要处理。${link('outputs','查看结果')}</div>`:''
  observer.disconnect()
  app.innerHTML=header()+warning+(galleryMode()?gallery():workbench())+'</main>'
+ syncChecks()
  if($('table'))$('table').scrollTop=old
  photos(app)
  if(dialog.open)photos(dialog)
@@ -60,6 +63,7 @@ function modal(title,body,footer='',width=490){
  photos(dialog)
 }
 function resetView(){
+ checkedItems.clear()
  view='work';filter=0;query='';cache.clear()
 }
 async function refresh(){
@@ -183,14 +187,15 @@ async function handle(a,id,extra){
  case 'exclude':await api('exclude',{id});return done('已从任务排除，可撤销')
  case 'undo':await api('undo');filter=0;query='';return done('已撤销上次素材修改')
  case 'trial':return trial(id)
+ case 'clearChecks':checkedItems.clear();updateChecks();return
  case 'batchEditor':return batchEditor()
  case 'discardBatch':return showSample(focusJob,true)
  case 'saveBatch':return saveBatchPrompts()
  case 'sample':case 'propose':return submitEditor()
  case 'sampleView':return showSample(job(id))
  case 'approve':{
-   const skip=!!$('skipIssues')?.checked
-   await generate('approve',{id:focusJob.id,skip,overrides:batchPrompts})
+   await generate('approve',{id:focusJob.id,items:chosenGroups().map(g=>g.id),overrides:batchPrompts})
+   checkedItems.clear()
    view='gallery';return done('样图已采用')
  }
  case 'pause':case 'resume':case 'cancelNow':
@@ -244,14 +249,23 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
  if(e.target.id==='q'){
-   query=e.target.value;$('table').innerHTML=tableBody();$('table').scrollTop=0;photos($('table'))
+   query=e.target.value;$('table').innerHTML=tableBody();$('table').scrollTop=0;syncChecks();photos($('table'))
  }else if(e.target.id==='note'){
    dirty=true;clearTimeout(noteTimer)
    noteTimer=setTimeout(()=>execute('saveNote'),350)
  }
 })
+function updateChecks(){
+ syncChecks()
+ $('batchActions').innerHTML=batchActions()
+}
 document.addEventListener('change',e=>{
  const el=e.target
+ if(el.id==='checkAll'||el.dataset.item){
+   const ids=el.id==='checkAll'?visibleGroups().filter(g=>!g.errors.length).map(g=>g.id):[el.dataset.item]
+   for(const id of ids)el.checked?checkedItems.add(id):checkedItems.delete(id)
+   return updateChecks()
+ }
  if(['size','model','which'].includes(el.id))execute(el.id)
  if(el.id==='oneModel')editor.model=el.value
  if(el.id==='pick'){

@@ -1,4 +1,4 @@
-let editor, batchPrompts, skipBatch
+let editor, batchPrompts
 const privacy = '请确认有权将所示图片和提示词提交至阿里云百炼。生成会消耗模型用量。'
 const shortcuts = ['放大标题','文字上移','背景更亮']
 const promptKey = () => editor.id+':'+editor.source
@@ -9,12 +9,12 @@ function rememberPrompt(){
  else editor.drafts.delete(key)
 }
 function trial(id){
- const items=good()
- if(items.length)return startEditor('sample',items.find(g=>g.id===id)?.id||items[0].id,items)
+ const items=chosenGroups()
+ if(!items.length)throw Error('请先返回工作台勾选产品')
+ return startEditor('sample',items.find(g=>g.id===id)?.id||items[0].id,items)
 }
 function batchEditor(){
- skipBatch=!!$('skipIssues')?.checked
- const items=good().filter(g=>g.id!==focusJob.item)
+ const items=chosenGroups().filter(g=>g.id!==focusJob.item)
  return startEditor('batch',items[0].id,items)
 }
 function saveBatchPrompts(){

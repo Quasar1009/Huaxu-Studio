@@ -1,0 +1,72 @@
+button.art { padding:0 }
+.art img,.big {height:100%;width:100%;object-fit:contain;display:block}
+.big{max-height:80vh}
+.art img {position:absolute;inset:0}
+.art{background:#f7f8fc}
+.art.missing::after{content:'文件缺失';color:var(--gold);font-size:12px}
+.pick{background:#faf9ff;color:var(--violet);border:1px dashed #bdb0fa;flex-direction:column;gap:10px}
+.pick:hover,.drag .match{background:#f5f3ff;border-color:var(--violet)}
+.art.pick{display:flex;text-align:center;white-space:normal;padding:14px}
+.pick small{font-size:12px}
+.config .pick b{font-size:15px}
+.frame{font-size:13px;padding:7px 9px}
+.framebox h3{white-space:nowrap;font-size:13px}
+.config .setting:not(.framebox){margin-top:13px}
+.desktop .config{gap:0}
+.desktop .config .art{max-width:min(100%,calc(100dvh - 618px));min-width:min(100%,165px)}
+.desktop .config .note textarea{height:clamp(72px,10vh,117px)}
+.config .note textarea{padding-bottom:9px}
+.config .segments,.config .note{margin-top:8px}
+.config .framebox{margin-top:14px}
+.meta{padding:10px 23px 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.filters{padding-top:13px}
+.source{font-size:12px;color:#86899b}
+.tag.alert{white-space:normal;overflow-wrap:anywhere}
+.blank p{color:var(--ink);font-size:16px;font-weight:600}
+.blank .symbol{width:64px;height:64px;display:grid;place-items:center;border-radius:18px;background:var(--pale);color:#8166ec}
+.actions{flex-wrap:wrap}.controls{margin-left:auto}
+.actions .help{margin-top:3px}
+.dhead h2,.dbody,.card,.history,.soft{overflow-wrap:anywhere;min-width:0}
+.dfoot,.wrap,.caption,.result-actions{flex-wrap:wrap}
+.dbody .art:not(.photo){max-height:54vh}
+.samplebody .two>div,.comparison>div{min-width:0}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{max-height:24vh;overflow:auto}
+.buttons{display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.stack{display:grid;gap:9px}
+#toast{max-width:min(520px,92vw)}
+#dialog .error{margin:0 24px 16px;color:#a4510d}
+#dialog .error:empty{display:none}
+.busy{cursor:progress}
+.busy button{pointer-events:none}
+.task+.alertbox{margin-bottom:14px}
+.card .caption{gap:7px}
+.gallery .card{display:flex;flex-direction:column;gap:5px}
+.card .row{flex-wrap:wrap}
+.waiting{padding:20px;flex-direction:column;text-align:center}
+#zoom{background:#fff}
+.hero{color:var(--violet)}
+.summary{display:flex;gap:16px;flex-wrap:wrap}
+.history>.art{flex:none}
+.actions .total{flex-wrap:wrap}
+input[type=checkbox]{width:auto}
+.version-info{font-size:12px;color:var(--muted)}
+.tag.good{color:var(--green)}
+@media(max-width:1150px){.desktop .config{padding:16px}.total{font-size:12px}.actions .controls{gap:6px}.intro .row{flex-wrap:wrap}.gallery{gap:16px}}
+@media(max-width:935px){.desktop .config .art{min-width:0;max-width:100%;grid-row:2/6}.match .gridwrap{max-height:60vh;min-height:270px}.config .framebox{margin-top:0}.desktop .config{row-gap:9px;column-gap:24px}.desktop .match .actions{position:static}}
+@media(max-height:765px) and (min-width:936px){.desktop{height:596px}.desktop .config .art{min-width:155px}.desktop .config{padding:15px}.desktop .config .setting{margin-top:9px}.config>header{margin-bottom:10px}.task{padding:12px 0}.navin{min-height:60px}}
+.composer{gap:20px}
+.composer .pairs{grid-template-columns:repeat(2,1fr);margin:0;min-width:244px}
+.composer .frame{width:auto;max-width:280px}
+.compose-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:22px}
+.inputs{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.inputs.local{grid-template-columns:minmax(0,235px);justify-content:center}
+.inputs h3{margin-bottom:10px}
+.inputs .art{aspect-ratio:3/4;max-height:34vh}
+.composer .prompt-text,.composer textarea{height:clamp(175px,31vh,355px);overflow:auto;line-height:1.75;font-size:14px}
+.composer textarea{resize:vertical}
+.record{margin-top:7px;font-size:13px}
+.record summary{cursor:pointer;color:var(--violet)}
+.record .buttons{margin:12px 0}
+.busy .composer select{pointer-events:none}
+@media(max-width:755px){.compose-grid{grid-template-columns:1fr;gap:12px}.inputs .art{aspect-ratio:auto;height:18vh}.composer{gap:12px}}

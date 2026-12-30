@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>千问生图试算台</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f1;color:#192f2a;font:15px/1.65 "Microsoft Yahei",sans-serif;margin:0}main{width:min(1080px,94%);margin:5vh auto}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:26px}small,footer,p{color:#64766e;font-size:13px}a{color:#087660}article{display:grid;grid-template-columns:44% 1fr;background:white;border:1px solid #dde4df;border-radius:22px;padding:16px;gap:16px}form{padding:14px 24px 14px 10px}input,textarea,select,button{width:100%;font:inherit;color:inherit;padding:11px;border-radius:10px;border:1px solid #d6ded9;background:white;margin:7px 0 18px}textarea{resize:vertical;display:block}label{flex:1;font-weight:bold}select{font-weight:400}button{border:none;background:#11624e;color:white;font-weight:bold;cursor:pointer;margin:16px 0 0}button:disabled{opacity:.55}section{background:#edf2ec radial-gradient(#cddbd2 0.7px,transparent 1px) 0 0/16px 16px;display:grid;place-items:center;border-radius:14px;text-align:center;min-height:320px;padding:14px}img{max-width:100%;max-height:60vh;border-radius:10px}aside{background:#f3f7f4;padding:12px;border-radius:12px}strong{font-size:24px}footer{margin-top:14px;flex-wrap:wrap}#msg{max-width:350px}svg{display:block;margin:0 auto 18px} @media(max-width:800px){article{grid-template-columns:1fr}form{padding:0}h1{font-size:20px}}
+</style>
+<main>
+<header><h1>千问生图试算台</h1><small>Qwen Image 2.1　/　北京</small></header>
+<article>
+<form id="studio">
+<div class="row"><label for="key">百炼 API Key</label><a target="_blank" rel="noreferrer" href="https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key">去创建密钥 ↗</a></div>
+<input type="password" id="key" autocomplete="off" placeholder="粘贴北京区密钥，仅本次页面使用" required>
+<label for="idea">画面描述</label>
+<textarea id="idea" required rows="4" maxlength="1500">咖啡店春季上新海报，奶油白背景，阳光穿过树叶落在一杯冰拿铁上，杯壁凝结细小水珠。上方用深绿色手写字写着「春日特调」，清新自然，杂志摄影质感。</textarea>
+<div class="row">
+<label>模型<select id="model"><option value="turbo">Turbo</option><option value="pro">Pro</option></select></label>
+<label>画幅<select id="size"><option value="960*1280">竖版 3:4</option><option value="1024*1024">方形 1:1</option><option value="1280*720">横版 16:9</option></select></label>
+</div>
+<aside><div class="row">本次估价 · 1 张<strong id="quote">—</strong></div>
+<small id="scale"></small></aside>
+<button id="run" disabled>生成 1 张</button>
+</form>
+<section aria-live="polite"><div>
+<div id="empty"><svg width="104" height="90" viewBox="0 0 104 90" fill="none"><rect x="11" y="18" width="67" height="56" rx="8" fill="#b1d6bd" transform="rotate(-12 44 46)"/><rect x="25" y="21" width="69" height="56" rx="8" stroke="#18604b" stroke-width="2" fill="white"/><circle cx="73" cy="37" r="7" fill="#f9bf62"/><path d="M30 70L49 41L66 61L76 51L89 70Z" fill="#378369"/></svg>图片预览</div>
+<a id="result" hidden target="_blank" rel="noreferrer"><img id="photo" alt="点击打开原图"><br>打开原图并另存 ↗</a>
+<p id="msg">加载计价配置中…</p></div></section>
+</article>
+<footer><span id="total">本页已返回 0 张 · 估算 ¥0.00</span><span>按<a target="_blank" rel="noreferrer" href="https://help.aliyun.com/zh/model-studio/model-pricing">北京区标价</a>估算，未扣免费额度和优惠，以账单为准。</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), money=c=>'¥'+(c/100).toFixed(2)
+let prices,count=0,sum=0
+function quote(){
+ const c=prices[el('model').value]
+ el('quote').textContent=money(c)
+ el('scale').textContent='10 张 '+money(c*10)+'　 /　100 张 '+money(c*100)+'　 /　1000 张 '+money(c*1000)
+}
+fetch('/config').then(r=>r.json()).then(data=>{
+ prices=data.prices
+ if(data.configured){el('key').required=false;el('key').placeholder='已配置环境变量，留空即可'}
+ quote()
+ el('model').onchange=quote
+ el('run').disabled=false
+ el('msg').textContent='可先切换模型试算，点击生成才会调用 API。'
+}).catch(()=>el('msg').textContent='请双击「启动千问.cmd」打开本地服务。')
+el('studio').onsubmit=async e=>{
+ e.preventDefault()
+ if(el('run').disabled)return
+ const body=JSON.stringify({key:el('key').value,prompt:el('idea').value,model:el('model').value,size:el('size').value})
+ const lock=b=>Array.from(e.target.elements).forEach(x=>x.disabled=b)
+ lock(true)
+ el('msg').textContent='正在生成，请稍候…'
+ try{
+  const r=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body})
+  const d=await r.json()
+  if(d.error){el('msg').textContent=d.error;return}
+  sum+=d.cents
+  el('total').textContent='本页已返回 '+(++count)+' 张 · 估算 '+money(sum)
+  el('empty').hidden=true
+  el('result').hidden=false
+  el('photo').src=el('result').href=d.url
+  el('msg').textContent='图片链接有时效，请及时保存。'
+ }catch{el('msg').textContent='本地连接中断，请核对用量后再试。'}
+ finally{lock(false)}
+}
+</script>
+</html>
